@@ -1,0 +1,4 @@
+collections:
+- name: https://github.com/kubernetes-sigs/kubespray
+  type: git
+  version: v2.30.0 # use the appropriate tag or branch for the version you need

@@ -1,0 +1,7 @@
+---
+- name: Deploy Kubernetes cluster
+  hosts: all
+  become: true
+
+- name: Import Kubespray playbook
+  ansible.builtin.import_playbook: kubernetes_sigs.kubespray.cluster

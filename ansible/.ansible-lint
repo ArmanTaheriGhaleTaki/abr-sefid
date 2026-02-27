@@ -1,0 +1,9 @@
+---
+exclude_paths:
+  - .gitlab-ci.yml
+  - group_vars/sre-opensearch-01.yml
+
+skip_list:
+  - fqcn-builtins
+  - role-name
+  - var-naming[no-role-prefix]

@@ -1,0 +1,18 @@
+---
+extends: default
+indentation: 2
+
+ignore: |
+  files/
+  venv/
+  collections/
+
+rules:
+  line-length:
+    max: 207
+  truthy:
+    allowed-values:
+      - 'true'
+      - 'false'
+      - 'yes'
+      - 'no'

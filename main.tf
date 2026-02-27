@@ -87,7 +87,7 @@ dynamic "network_interface" {
 }
 
 resource "local_file" "ansible_inventory" {
-  filename = "${path.root}/hosts.ini"
+  filename = "${path.root}/inventory/mycluster/inventory.ini"
   content  = templatefile("${path.module}/hosts.tpl", {
     vms            = var.vms
     libvirt_domain = libvirt_domain.domain_ubuntu

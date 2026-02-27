@@ -66,7 +66,7 @@ variable "vms" {
       memory      = 4
       vcpu        = 4
       disk        = 30
-      role        = ["master"]
+      role        = ["kube_control_plane"]
       networks = [
         { network_name = "internal" },
         { network_name = "default" }
@@ -77,19 +77,23 @@ variable "vms" {
       memory      = 10
       vcpu        = 4
       disk        = 15
-      role        = ["worker"]
+      role        = ["kube_node"]
       networks = [
-        { network_name = "internal" }
+        { network_name = "internal" },
+        { network_name = "default" }
+
       ]
     },
     "vm3" = {
       vm_hostname = "vm3"
       memory      = 2
-      role        = ["worker"]    
+      role        = ["kube_node"]    
       vcpu        = 2
       disk        = 15
       networks = [
-      { network_name = "internal" }
+      { network_name = "internal" },
+      { network_name = "default" }
+
     ]
     },
   }
