@@ -4,4 +4,6 @@ terraform/terraform.tfstate.backup
 jammy-server-cloudimg-amd64.img
 terraform/.terraform/*
 venv/**/*
+ansible/venv/**/*
 ansible/inventory/mycluster/artifacts/admin.conf
+ansible/inventory/mycluster/credentials/kubeadm_certificate_key.creds
