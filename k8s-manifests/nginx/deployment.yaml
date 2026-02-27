@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: docker.arvancloud.ir/nginx:latest
+        image: docker.arvancloud.ir/nginx:1.28
         ports:
         - containerPort: 80
         resources:

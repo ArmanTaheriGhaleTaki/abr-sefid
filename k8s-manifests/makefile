@@ -2,7 +2,7 @@ export KUBECONFIG := ../ansible/inventory/mycluster/artifacts/admin.conf
 
 .PHONY: namespace nfs mysql nginx verify all
 
-all: namespace nfs mysql nginx verify
+all: namespace nfs mysql nginx 
 	@echo "=== All deployments completed ==="
 
 namespace: 
