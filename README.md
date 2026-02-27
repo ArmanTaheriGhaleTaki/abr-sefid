@@ -1,119 +1,143 @@
-# Setting up a QEMU/KVM Virtual Machine with Libvirt using Terraform
+# Setting up Infrastructure for Kubernetes using QEMU/KVM + Libvirt (Terraform)
 
-This guide will help you set up a virtual machine using QEMU/KVM with libvirt through Terraform.
+This project provisions Virtual Machines using **QEMU/KVM with libvirt** via Terraform in order to prepare the required infrastructure for deploying a Kubernetes-based web application stack.
 
-## Prerequisites
-- Ubuntu 24.10 with QEMU, KVM, and libvirt installed
-- Terraform v1.10.5 installed
-- `terraform-provider-libvirt` ([dmacvicar/libvirt](https://registry.terraform.io/providers/dmacvicar/libvirt/latest)) plugin installed
+## Infrastructure Components
 
-## Quick Setup (Automated)
+Infrastructure provisioning is done using:
+- QEMU/KVM
+- Libvirt
+- Terraform
+- Cloud-Init
 
-For a quick automated setup, you can use the provided script:
+The Terraform configuration used in this project is based on:
+[terraform-libvirt-sample](https://github.com/ArmanTaheriGhaleTaki/terraform-libvirt-sample)
 
-```sh
-# Make the script executable
-chmod +x script/setup-libvirt.sh
+## Infrastructure Responsibilities
 
-# Run the automated setup
-./script/setup-libvirt.sh
-```
+This setup is responsible for:
+- Creating Virtual Machines required for Kubernetes cluster nodes
+- Assigning networking configuration
+- Preparing the machines for Kubernetes installation
+- Automatically generating an **Ansible inventory file** for Kubernetes cluster setup
 
-This script will:
-- Install QEMU/KVM and libvirt packages
-- Create and configure the default storage pool
-- Set proper permissions
-- Add your user to the libvirt group
-- Download and prepare the Ubuntu Cloud image
-- Provide the absolute path to use in your Terraform configuration
+By adjusting the Terraform input variables (e.g., VM roles such as control-plane or worker), the required infrastructure for the Kubernetes cluster can be dynamically created.
 
-After running the script, log out and log back in for group membership changes to take effect.
+## Infrastructure Provisioning
 
-## Manual Configuration Steps
-
-If you prefer to set up everything manually, follow these steps:
-
-### 1. Enable Libvirt and Adjust Permissions
-To avoid permission denied errors when using Terraform with libvirt, modify the `/etc/libvirt/qemu.conf` file:
+Initialize Terraform:
 
 ```sh
-sudo nano /etc/libvirt/qemu.conf
-```
-
-Find the following line:
-
-```sh
-# security_driver = "selinux"
-```
-
-Change it to:
-
-```sh
-security_driver = "none"
-```
-
-Then restart libvirt:
-
-```sh
-sudo systemctl restart libvirtd
-```
-
-### 2. Clone Terraform Configuration Repository
-If you have a predefined Terraform configuration, clone the repository:
-
-```sh
-git clone https://github.com/ArmanTaheriGhaleTaki/terraform-libvirt-sample.git
-cd terraform-libvirt-sample
-```
-
-### 3. Initialize Terraform
-Run the following command to initialize the Terraform working directory:
-
-```sh
+cd terraform
 terraform init
-```
-
-### 4. Validate and Plan
-Before applying the configuration, validate and check the execution plan:
-
-```sh
-terraform validate
-terraform plan
-```
-
-### 5. Apply the Terraform Configuration
-Once validated, apply the configuration to create the virtual machine:
-
-```sh
 terraform apply -auto-approve
+cd ..
 ```
+## Kubernetes Cluster Setup with Kubespray
+The Kubernetes cluster itself is deployed using Kubespray. Follow the steps below to set up the environment and run the Kubespray playbook.
 
-### 6. Modify Cloud-Init Configuration
-To customize your VM’s initialization process, update the Cloud-Init configuration according to your needs. Modify user-data and meta-data files accordingly.
-
-### ⚠️⚠️ Static IP Issue ⚠️⚠️
-If you configure a static IP for the VM, Terraform will not terminate successfully and will keep retrying endlessly. However, this is expected behavior, and you can safely interrupt the process and SSH into the server manually without issues.
-
-###  Destroy the VM 
-If you need to remove the VM, use:
+1. Create and Activate Python Virtual Environment
+It is recommended to use a virtual environment to avoid conflicts with system packages.
 
 ```sh
-terraform destroy -auto-approve
+cd ansible
+python3 -m venv venv
+source venv/bin/activate
 ```
 
-## Setup Script
+2. Install Python Dependencies
+Install the required Python packages from requirements.txt:
 
-The repository includes an automated setup script (`script/setup-libvirt.sh`) that handles the initial configuration of your system for libvirt and QEMU/KVM. This script:
+```sh
+pip install -r requirements.txt
+```
+3. Install Ansible Collections
+Kubespray requires certain Ansible collections. Install them using the requirements.yml file:
 
-- **Installs Dependencies**: Automatically installs `qemu-kvm`, `libvirt-daemon-system`, and `virt-manager`
-- **Configures Storage Pool**: Creates and configures the default storage pool at `/var/lib/libvirt/images/default`
-- **Sets Permissions**: Ensures proper ownership and permissions for the storage pool
-- **Downloads Cloud Image**: Downloads the Ubuntu Jammy (22.04) cloud image and resizes it by +50G
-- **User Configuration**: Adds your user to the libvirt group for proper access
+```sh
+ansible-galaxy collection install -r requirements.yml
+```
+4. Run the Kubespray Playbook
+With the inventory file generated by Terraform (located at inventories/test/hosts.ini), execute the main Kubespray playbook:
 
-The script provides the absolute path of the downloaded image, which you can use directly in your `variables.tf` file.
+```sh
+ansible-playbook -i inventory/mycluster/inventory.ini playbooks/k8s.yaml
+cd ..
+```
 
-## Acknowledgment
-Special thanks to **Molla Salehi** (GitHub: [mm3906078](https://github.com/mm3906078)) for contributions and guidance.
+This will bootstrap a production-ready Kubernetes cluster on the provisioned VMs.
 
+## Kubernetes Deployment Task
 
+After the Kubernetes cluster is up and running, application resources are deployed using the provided manifests.
+
+The Kubernetes manifests are located in the k8s-manifests directory.
+
+Kubernetes Manifests Include:
+- NGINX Deployment (2 replicas)
+
+- NGINX Service
+
+- Ingress Resource
+
+- MySQL StatefulSet
+
+- PersistentVolume (PV)
+
+- PersistentVolumeClaim (PVC)
+
+- Headless Service for MySQL
+
+- HPA configuration
+
+- Resource Requests & Limits
+
+- Liveness & Readiness Probes
+
+## NFS Server Requirement (Storage Layer)
+Before applying Kubernetes manifests, an NFS Server must be created to provide persistent storage for MySQL.
+
+An NFS server is provided using Docker Compose inside the docker directory.
+
+Run the following steps to set up the NFS server container:
+
+``` sh
+cd docker
+./add-nfs-module.sh
+docker compose up -d
+cd ..
+```
+This will:
+
+- Load required NFS kernel modules
+
+- Start an NFS server container
+
+- Export storage directory for Kubernetes Persistent Volumes
+
+ - Deploy Kubernetes Manifests
+After the NFS server is running, deploy the Kubernetes resources:
+
+```sh
+cd k8s-manifests
+make all
+```
+This will:
+
+- Create a dedicated namespace
+
+- Deploy NGINX (2 replicas)
+
+- Create MySQL StatefulSet
+
+- Create Headless Service
+
+- Configure PV and PVC using NFS
+
+- Configure Ingress
+
+- Apply HPA
+
+- Apply Readiness & Liveness probes
+
+- Apply Resource Limits
