@@ -1,0 +1,28 @@
+services:
+  nfs-server:
+    image: docker.arvancloud.ir/erichough/nfs-server:2.2.1
+    container_name: k8s-nfs-server
+    privileged: true  # Simplified permission handling
+    network_mode: host  # Use host networking for better NFS compatibility
+    volumes:
+      # Main NFS share directory
+      - nfs-data:/nfsshare:rw
+      
+      # Exports configuration
+      - ./exports.txt:/etc/exports:ro
+      
+      # Optional: Persistent storage for NFS state
+      - nfs-state:/var/lib/nfs:rw
+    environment:
+      - NFS_VERSION=4.2  # Use NFSv4.2 for better Kubernetes compatibility
+      - TZ=UTC
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  nfs-data:
+  nfs-state:        

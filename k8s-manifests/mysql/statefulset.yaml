@@ -70,12 +70,7 @@ spec:
             - "SELECT 1"
           initialDelaySeconds: 5
           periodSeconds: 5
-  volumeClaimTemplates:
-  - metadata:
-      name: mysql-data
-    spec:
-      accessModes: ["ReadWriteOnce"]
-      storageClassName: nfs-storage
-      resources:
-        requests:
-          storage: 5Gi
+      volumes:
+      - name: mysql-data
+        persistentVolumeClaim:
+          claimName: mysql-data-mysql-0

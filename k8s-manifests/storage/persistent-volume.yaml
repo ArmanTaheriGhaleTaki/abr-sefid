@@ -9,20 +9,21 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs-storage
+  storageClassName: ""  # Empty string, not nfs-storage
   nfs:
     server: nfs-server.devops-task.svc.cluster.local
-    path: /exports/mysql
+    path: /nfsshare
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: mysql-pvc
+  name: mysql-data-mysql-0  # Must match the naming pattern: <volumeTemplateName>-<statefulsetName>-<ordinal>
   namespace: devops-task
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: nfs-storage
+  storageClassName: ""  # Empty string for static binding
   resources:
     requests:
       storage: 5Gi
+---

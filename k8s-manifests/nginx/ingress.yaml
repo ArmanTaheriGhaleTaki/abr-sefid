@@ -8,7 +8,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: devops-task.local
+  - host: nginx.armon.ir # Must be added to /etc/hosts to work properly
     http:
       paths:
       - path: /
