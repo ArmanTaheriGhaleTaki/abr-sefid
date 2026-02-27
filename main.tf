@@ -85,3 +85,12 @@ dynamic "network_interface" {
   }
   # autostart = true
 }
+
+resource "local_file" "ansible_inventory" {
+  filename = "${path.root}/hosts.ini"
+  content  = templatefile("${path.module}/hosts.tpl", {
+    vms            = var.vms
+    libvirt_domain = libvirt_domain.domain_ubuntu
+  })
+  depends_on = [libvirt_domain.domain_ubuntu]
+}

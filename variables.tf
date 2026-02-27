@@ -1,6 +1,7 @@
 variable "ubuntu_24_img_url" {
   description = "Path or URL to the Ubuntu image"
-  default     = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+# default     = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+  default     = "/home/armon/noble-server-cloudimg-amd64.img"
 }
 variable "ssh_keys" {
   description = "List of authorized SSH public keys"
@@ -52,6 +53,7 @@ variable "vms" {
     memory      = number #GB
     vcpu        = number
     disk        = number #GB
+    role        = list(string)
     networks    = list(object({
       network_name = string
       mac          = optional(string)
@@ -64,6 +66,7 @@ variable "vms" {
       memory      = 4
       vcpu        = 4
       disk        = 30
+      role        = ["master"]
       networks = [
         { network_name = "internal" },
         { network_name = "default" }
@@ -74,6 +77,7 @@ variable "vms" {
       memory      = 10
       vcpu        = 4
       disk        = 15
+      role        = ["worker"]
       networks = [
         { network_name = "internal" }
       ]
@@ -81,6 +85,7 @@ variable "vms" {
     "vm3" = {
       vm_hostname = "vm3"
       memory      = 2
+      role        = ["worker"]    
       vcpu        = 2
       disk        = 15
       networks = [
